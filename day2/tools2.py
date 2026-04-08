@@ -1,0 +1,32 @@
+import requests
+
+def calculator(expression):
+    try:
+        result = eval(expression)
+        return f"Result: {result}"
+    except:
+        return "Invalid calculation"
+
+WEATHER_API_KEY = "d7036cb06222e4945fea09be18d4d177"
+
+def get_weather(city="unknown"):
+    if city.lower() in ["unknown", "your area"]:
+        return "Please specify a city name to get the weather."
+    try:
+        url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={WEATHER_API_KEY}&units=metric"
+        response = requests.get(url)
+        data = response.json()
+        if response.status_code == 200:
+            description = data["weather"][0]["description"].capitalize()
+            temp = data["main"]["temp"]
+            return f"Weather in {city}: {description}, {temp}°C"
+        else:
+            return f"Error: Could not fetch weather for {city}. ({data.get('message', 'Unknown error')})"
+    except Exception as e:
+        return f"API Connection failed: {e}"
+
+def summarize_text(text):
+    words = text.split()
+    if len(words) <= 10:
+        return text
+    return " ".join(words[:10]) + "..."
